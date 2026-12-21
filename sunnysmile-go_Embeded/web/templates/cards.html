@@ -1,0 +1,125 @@
+{{define "content"}}
+<span id="cards-live" hidden></span>
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Kartu RFID</p>
+    <h1>Registrasi &amp; mode alat</h1>
+    <p class="lead">Tap kartu di mode ENROLL, UID akan masuk otomatis. Semua form di sini hanya bisa diakses admin.</p>
+  </div>
+  <a class="btn" href="/admin/staff">Daftar staf</a>
+</div>
+
+<section class="card">
+  <div class="panel-head"><h2>Kartu pending</h2><span class="meta">{{len .Pending}} kartu</span></div>
+  <div class="log-list" id="pending-list">
+  {{range .Pending}}
+    <div class="log-row">
+      <div><strong class="num">{{.UID}}</strong><div class="meta">{{.Device}} · {{hhmm .At}}</div></div>
+      <div class="actions">
+        <button class="btn btn-sm" type="button" data-fill-uid="{{.UID}}">Isi ke form</button>
+        <form method="post" action="/admin/cards/dismiss" data-confirm="Buang kartu pending {{.UID}}?">
+          <input type="hidden" name="uid" value="{{.UID}}">
+          <button class="btn btn-sm btn-danger" type="submit">Buang</button>
+        </form>
+      </div>
+    </div>
+  {{else}}
+    <p class="empty">Belum ada kartu. Tekan tombol mode di alat sampai LCD <span class="num">Mode: ENROLL</span>, lalu tap kartu.</p>
+  {{end}}
+  </div>
+</section>
+
+<div class="grid-2">
+  <section class="card" id="form">
+    <div class="panel-head"><h2>Staf baru + kartu</h2><span class="meta">buat staf baru</span></div>
+    <form method="post" action="/admin/cards/new" class="stack">
+      <div class="field">
+        <label for="new-name">Nama lengkap</label>
+        <input class="input" id="new-name" name="name" required minlength="2" placeholder="Contoh: Fajar Nugroho">
+      </div>
+      <div class="field">
+        <label for="new-uid">UID kartu</label>
+        <input class="input num" id="new-uid" name="uid" data-uid required minlength="4" maxlength="32" placeholder="A1B2C3D4" style="text-transform:uppercase">
+      </div>
+      <div class="grid-2 tight">
+        <div class="field">
+          <label for="new-code">NIP / kode</label>
+          <input class="input num" id="new-code" name="employee_code" maxlength="32" placeholder="Opsional">
+        </div>
+        <div class="field">
+          <label for="new-position">Jabatan</label>
+          <input class="input" id="new-position" name="position" list="positions" maxlength="80" placeholder="Dokter Gigi">
+        </div>
+      </div>
+      <div class="field">
+        <label for="new-phone">No. HP</label>
+        <input class="input" id="new-phone" name="phone" placeholder="08xx-xxxx-xxxx">
+      </div>
+      <div class="field">
+        <label for="new-join">Tanggal bergabung</label>
+        <input class="input" id="new-join" name="join_date" type="date" value="{{.Today}}">
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Daftarkan staf + kartu</button>
+      </div>
+      <span class="hint" id="uid-hint">UID bisa diisi otomatis dari tap kartu.</span>
+    </form>
+    <datalist id="positions">
+      <option value="Dokter Gigi">
+      <option value="Dokter Gigi Spesialis">
+      <option value="Perawat Gigi">
+      <option value="Asisten Dental">
+      <option value="Terapis Gigi">
+      <option value="Admin">
+      <option value="HRD">
+    </datalist>
+  </section>
+
+  <section class="card">
+    <div class="panel-head"><h2>Pasangkan ke staf lama</h2><span class="meta">{{len .Staff}} staf</span></div>
+    <form method="post" action="/admin/cards/assign" class="stack">
+      <div class="field">
+        <label for="assign-staff">Staf</label>
+        <select class="input" id="assign-staff" name="staff_id" required>
+          <option value="">— pilih staf —</option>
+          {{range .Staff}}<option value="{{.ID}}">{{.Name}} · {{.UID}}</option>{{end}}
+        </select>
+      </div>
+      <div class="field">
+        <label for="assign-uid">UID baru</label>
+        <input class="input num" id="assign-uid" name="uid" data-uid required minlength="4" maxlength="32" placeholder="A1B2C3D4" style="text-transform:uppercase">
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Simpan kartu</button>
+      </div>
+    </form>
+  </section>
+</div>
+
+<section class="card">
+  <div class="panel-head"><h2>Mode perangkat</h2><span class="meta">{{len .Devices}} device</span></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Device</th><th>Lokasi</th><th>Mode</th><th>Ubah</th></tr></thead>
+      <tbody>
+      {{range .Devices}}
+        <tr>
+          <td><strong>{{if .Name}}{{.Name}}{{else}}{{.ID}}{{end}}</strong><div class="meta num">{{.ID}}</div></td>
+          <td>{{if .Location}}{{.Location}}{{else}}—{{end}}</td>
+          <td><span class="badge {{if eq .Mode "enroll"}}sakit{{else}}hadir{{end}}">{{.Mode}}</span></td>
+          <td>
+            <form method="post" action="/admin/cards/mode" class="inline">
+              <input type="hidden" name="device_id" value="{{.ID}}">
+              <input type="hidden" name="mode" value="{{if eq .Mode "enroll"}}absen{{else}}enroll{{end}}">
+              <button class="btn btn-sm" type="submit">Set {{if eq .Mode "enroll"}}ABSEN{{else}}ENROLL{{end}}</button>
+            </form>
+          </td>
+        </tr>
+      {{else}}
+        <tr><td colspan="4" class="empty">Belum ada device.</td></tr>
+      {{end}}
+      </tbody>
+    </table>
+  </div>
+</section>
+{{end}}
