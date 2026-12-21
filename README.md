@@ -67,11 +67,6 @@ lalu `pio run -t upload`.
 - Export CSV + Excel `.xlsx`, landing publik + kiosk.
 - Keamanan: bcrypt 12, sesi cookie, cabut sesi, audit log, device key.
 
-## Keamanan repo
-
-File kredensial (`.env`, `config.h`, `URI_Supabase.txt`, `KREDENSIAL_*.md`,
-`docs/evidence/`) **gitignored**. Jangan pernah commit. Lihat
-[OPERASIONAL §8](sunnysmile-go_Embeded/docs/OPERASIONAL.md).
 
 ## Tim
 
