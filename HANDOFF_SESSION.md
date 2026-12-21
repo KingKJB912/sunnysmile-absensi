@@ -11,6 +11,8 @@ migrasi. Stack final: **Go single binary + Supabase**, firmware ESP32, alat dala
   mode ENROLL, polling mode dari server.
 - Alat dirakit dalam kotak + adaptor 5V.
 - Hosting produksi: `https://sunnysmile-klinik.web.id` (Nginx + Certbot, keepalive).
+- Hapus staf = **hard delete** (konfirmasi ketik UID) + migration `006_staff_uid_reuse.sql`
+  sehingga UID/kartu staf terhapus bisa dipakai ulang.
 - Stack lama (Next.js/Bun/Hono/Redis/MQTT) **dihapus** dari repo.
 
 ## 2. Wiring aktual (dalam kotak)
@@ -44,7 +46,6 @@ Satu GND common untuk semua. Detail: `hardware/WIRING-ESP32.md`.
 5. Hapus `/queue.txt` lama bila ada baris backdate (LittleFS).
 
 ## 5. Yang belum / opsional
-
 - Pin CA certificate di firmware (sekarang `setInsecure()`).
 - Tutup endpoint legacy `POST /enroll` & `POST /device/{id}/mode` (tanpa device key).
 - Multi-admin/role UI (kolom `role` sudah ada).

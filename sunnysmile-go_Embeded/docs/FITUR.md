@@ -60,7 +60,14 @@ Semua halaman admin butuh login (`/login`) kecuali landing publik.
 - Cari nama/NIP/UID, filter aktif/nonaktif, pagination.
 - Tambah staf: nama, UID kartu, telepon, tanggal masuk, NIP, jabatan.
 - Detail staf: riwayat absensi, ganti kartu (`/admin/staff/{id}/card`).
-- Soft delete: data disembunyikan, riwayat tetap tersimpan (`deleted_at`).
+- **Hapus permanen:** baris staf di-**DELETE** dari Supabase (bukan soft delete).
+  Wajib ketik ulang UID kartu sebagai konfirmasi. Riwayat `attendance_logs` dan
+  `work_schedules` staf itu ikut terhapus (FK cascade) dan tidak bisa dikembalikan.
+- **Nonaktifkan** (Status = Nonaktif) tetap tersedia dan **tidak** menghapus riwayat;
+  pakai ini kalau staf keluar tetapi payroll historis masih dibutuhkan.
+- **UID bebas dipakai ulang:** unique index `staff_uid_active_key` hanya berlaku untuk
+  staf yang belum dihapus (`deleted_at IS NULL`), jadi kartu bekas staf terhapus bisa
+  didaftarkan ke staf baru.
 
 `/admin/cards`
 - Daftar **kartu pending** dari mode ENROLL (SSE).

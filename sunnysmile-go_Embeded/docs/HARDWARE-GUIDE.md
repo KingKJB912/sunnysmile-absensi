@@ -86,7 +86,8 @@ Mode juga bisa diubah dari `/admin/cards` — alat polling tiap 1 detik.
 | Alat sering offline | WiFi lemah di dalam kotak | Pindahkan/router lebih dekat, cek antena tidak terhalang logam |
 
 Kartu rusak/ hilang: cabut kartu lama di detail staf, daftarkan kartu baru.
-Kartu bekas karyawan keluar: soft delete staf atau ganti kartu.
+Kartu bekas karyawan keluar: **Nonaktifkan** staf (riwayat aman) atau **Hapus permanen**
+(konfirmasi ketik UID; riwayat ikut terhapus). UID bekas staf terhapus bisa dipakai ulang.
 
 ## 8. Membuka & merawat kotak
 

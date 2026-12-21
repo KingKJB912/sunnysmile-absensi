@@ -214,13 +214,27 @@ func (a *App) staffDelete(w http.ResponseWriter, r *http.Request) {
 		redirectMsg(w, r, "/admin/staff", "err", "Staf tidak ditemukan.")
 		return
 	}
-	if err := a.store.DeleteStaff(r.Context(), id); err != nil {
+	staff, err := a.store.GetStaff(r.Context(), id)
+	if err != nil || staff == nil {
+		redirectMsg(w, r, "/admin/staff", "err", "Staf tidak ditemukan.")
+		return
+	}
+	// Hapus permanen: wajib ketik ulang UID kartu sebagai konfirmasi.
+	if !confirmMatchesUID(r.FormValue("confirm"), staff.UID) {
+		redirectMsg(w, r, fmt.Sprintf("/admin/staff?edit=%d", id), "err",
+			"Ketik UID kartu ("+staff.UID+") untuk konfirmasi hapus permanen.")
+		return
+	}
+	attendance, schedules, err := a.store.DeleteStaff(r.Context(), id)
+	if err != nil {
 		slog.Error("hapus staf", "err", err)
 		redirectMsg(w, r, "/admin/staff", "err", "Gagal menghapus staf.")
 		return
 	}
-	a.auditRequest(r, "staff.delete", "staff", strconv.FormatInt(id, 10), "staf dihapus")
-	redirectMsg(w, r, "/admin/staff", "msg", "Staf dihapus.")
+	a.auditRequest(r, "staff.delete", "staff", strconv.FormatInt(id, 10),
+		fmt.Sprintf("hapus permanen %s (%s); absensi=%d jadwal=%d",
+			staff.Name, staff.UID, attendance, schedules))
+	redirectMsg(w, r, "/admin/staff", "msg", "Staf "+staff.Name+" dihapus permanen.")
 }
 
 func (a *App) attendancePage(w http.ResponseWriter, r *http.Request) {
@@ -460,6 +474,11 @@ func (a *App) settingsSave(w http.ResponseWriter, r *http.Request) {
 		"klinik "+st.ClinicName+"; masuk "+st.JamMasuk+" toleransi "+strconv.Itoa(st.ToleransiMenit)+
 			" pulang "+st.JamPulang+" cooldown "+strconv.Itoa(st.CooldownSeconds))
 	redirectMsg(w, r, "/admin/settings", "msg", "Pengaturan jam kerja tersimpan.")
+}
+
+// Dipakai tombol hapus permanen staf: ketik ulang UID kartu sebagai konfirmasi.
+func confirmMatchesUID(input, uid string) bool {
+	return strings.EqualFold(strings.TrimSpace(input), uid)
 }
 
 func redirectMsg(w http.ResponseWriter, r *http.Request, path, key, msg string) {

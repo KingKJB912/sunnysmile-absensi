@@ -114,9 +114,11 @@
             <td class="actions">
               <a class="btn btn-sm" href="/admin/staff/{{.ID}}">Detail</a>
               <a class="btn btn-sm" href="/admin/staff?edit={{.ID}}#form">Edit</a>
-              <form method="post" action="/admin/staff/delete" data-confirm="Nonaktifkan {{.Name}}? Riwayat absensi tetap disimpan.">
+              <form method="post" action="/admin/staff/delete" data-confirm="Hapus permanen {{.Name}}? Riwayat absensi &amp; jadwal ikut terhapus dan tidak bisa dikembalikan.">
                 <input type="hidden" name="id" value="{{.ID}}">
-                <button class="btn btn-sm btn-danger" type="submit">Nonaktifkan</button>
+                <input class="input" name="confirm" placeholder="Ketik {{.UID}}" size="10" required
+                       title="Ketik UID kartu untuk konfirmasi hapus permanen">
+                <button class="btn btn-sm btn-danger" type="submit">Hapus</button>
               </form>
             </td>
           </tr>

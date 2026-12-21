@@ -192,12 +192,19 @@ func (s *Store) UpdateStaff(ctx context.Context, id int64, uid, name, phone, emp
 	return err
 }
 
-// Soft delete: riwayat absensi tetap utuh.
-func (s *Store) DeleteStaff(ctx context.Context, id int64) error {
-	_, err := s.pool.Exec(ctx, `
-		UPDATE staff SET deleted_at=now(), active=false, updated_at=now()
-		WHERE id=$1 AND deleted_at IS NULL`, id)
-	return err
+// DeleteStaff menghapus permanen staf. FK ON DELETE CASCADE ikut menghapus
+// attendance_logs & work_schedules staf tersebut. Kembalikan jumlah baris
+// riwayat yang ikut hilang untuk dicatat di audit.
+func (s *Store) DeleteStaff(ctx context.Context, id int64) (attendance, schedules int, err error) {
+	err = s.pool.QueryRow(ctx, `
+		SELECT (SELECT count(*) FROM attendance_logs WHERE staff_id=$1),
+		       (SELECT count(*) FROM work_schedules WHERE staff_id=$1)`, id).
+		Scan(&attendance, &schedules)
+	if err != nil {
+		return 0, 0, err
+	}
+	_, err = s.pool.Exec(ctx, `DELETE FROM staff WHERE id=$1`, id)
+	return attendance, schedules, err
 }
 
 func (s *Store) AssignCard(ctx context.Context, staffID int64, uid string) error {
@@ -422,6 +429,13 @@ func (s *Store) MonthReport(ctx context.Context, from, to, today string) ([]doma
 		       ON a.staff_id = st.id
 		      AND a.work_date >= $1::date
 		      AND a.work_date <  $2::date
+		WHERE st.deleted_at IS NULL
+		   OR EXISTS (SELECT 1 FROM attendance_logs a2
+		               WHERE a2.staff_id = st.id
+		                 AND a2.work_date >= $1::date AND a2.work_date < $2::date)
+		   OR EXISTS (SELECT 1 FROM work_schedules w2
+		               WHERE w2.staff_id = st.id
+		                 AND w2.work_date >= $1::date AND w2.work_date < $2::date)
 		GROUP BY st.id, st.name
 		ORDER BY st.name`, from, to, today)
 	if err != nil {

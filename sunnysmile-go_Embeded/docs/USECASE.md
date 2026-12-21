@@ -58,8 +58,11 @@ UID pending hanya di memori dengan TTL ±10 menit.
 ## UC5 — Kelola staf & kartu
 
 **Aktor:** Admin.
-**Alur:** `/admin/staff` tambah/edit/cari → detail → ganti kartu → soft delete.
-**Hasil:** staf aktif muncul di absensi & rekap; staf dihapus tetap menyimpan riwayat.
+**Alur:** `/admin/staff` tambah/edit/cari → detail → ganti kartu → hapus permanen
+(konfirmasi ketik UID) atau Nonaktifkan lewat Status.
+**Hasil:** staf aktif muncul di absensi & rekap. Hapus permanen membuang staf +
+riwayat absensi/jadwalnya; Nonaktifkan menyimpan riwayat. UID staf yang dihapus
+bebas dipakai ulang.
 
 ## UC6 — Koreksi & input absensi manual
 

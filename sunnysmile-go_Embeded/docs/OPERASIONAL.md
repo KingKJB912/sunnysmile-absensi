@@ -62,6 +62,17 @@ Di web: `/admin/system` (DB, device online, pending) dan `/admin` (tap terbaru).
 | Rendah | Audit belum before/after JSON | tambah bila perlu forensik |
 | Rendah | Rekap menampilkan staf soft-deleted 0 | filter bila diinginkan |
 
+## 6b. Kebijakan hapus staf
+
+- **Nonaktifkan** (`/admin/staff` → Status = Nonaktif): baris tetap, riwayat aman.
+- **Hapus permanen**: `DELETE` baris staf + cascade `attendance_logs` & `work_schedules`.
+  Wajib ketik ulang UID; dicatat di audit beserta jumlah riwayat yang ikut terhapus.
+- Sebelum hapus permanen: export rekap bulan terkait bila riwayatnya masih dibutuhkan.
+- UID staf yang dihapus bebas dipakai ulang (`staff_uid_active_key`, partial unique index,
+  migration `006_staff_uid_reuse.sql`).
+- Staf lama yang sudah soft-deleted sebelum migration 006 tidak muncul di daftar;
+  purge manual: `DELETE FROM staff WHERE id IN (...)` setelah cek riwayatnya.
+
 ## 7. Backup & restore
 
 - DB: backup otomatis Supabase; uji restore manual berkala.

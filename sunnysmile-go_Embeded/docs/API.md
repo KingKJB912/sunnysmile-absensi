@@ -112,7 +112,7 @@ Butuh cookie admin. Koneksi tetap hidup (server `WriteTimeout` = 0).
 | `POST /login` | login (form-urlencoded) |
 | `POST /logout` | keluar |
 | `POST /admin/staff/save` | tambah/ubah staf |
-| `POST /admin/staff/delete` | soft delete staf |
+| `POST /admin/staff/delete` | hapus permanen staf (form `id` + `confirm` = UID) |
 | `POST /admin/staff/{id}/card` | ganti/pasang kartu |
 | `POST /admin/attendance/save` | koreksi / input manual |
 | `POST /admin/attendance/delete` | hapus catatan |
