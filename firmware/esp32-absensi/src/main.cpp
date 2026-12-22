@@ -95,7 +95,7 @@ void beep(bool ok) {
 }
 
 // NTP belum sinkron → waktu masih 1970. Jangan kirim/antrikan tap (dulu jadi baris 1970-01-01).
-bool waktuSiap() { return time(nullptr) > 1700000000; }
+bool waktuSiap() { return time(nullptr) > 1700000000; } //flag for deletion
 
 String nowISO() {
   struct tm t;
@@ -297,16 +297,7 @@ bool sendTap(const String &uid) {
 }
 
 #if MQTT_ENABLED
-void onMqtt(char *topic, byte *pl, unsigned int len) {
-  JsonDocument d;
-  if (deserializeJson(d, pl, len)) return;
-  String cmd = d["cmd"] | "";
-  if (cmd == "enroll" || cmd == "mode_enroll") mode = "enroll";
-  else if (cmd == "mode_absen") {
-    mode = "absen";
-    arah = "masuk";
-  } else if (cmd == "beep") beep(true);
-  else if (cmd == "reboot") ESP.restart();
+void onMqtt(char *topic, byte *pl, unsigned int len) { //why is this even here this is mqtt we use http
 }
 #endif
 
@@ -470,10 +461,6 @@ void setup() {
     Serial.println("[wifi] Offline (mode tes scanner lokal)");
   }
 
-#if MQTT_ENABLED
-  mqtt.setServer(MQTT_HOST, MQTT_PORT);
-  mqtt.setCallback(onMqtt);
-#endif
 
   showStandby();
   Serial.println("[absensi] Siap! mode=" + mode);
@@ -497,15 +484,7 @@ void loop() {
     showStandby();
   }
 
-#if MQTT_ENABLED
-  static unsigned long lastMqttTry = 0;
-  if (WiFi.status() == WL_CONNECTED && !mqtt.connected() && millis() - lastMqttTry > 10000) {
-    lastMqttTry = millis();
-    String cid = String(DEVICE_ID) + "-" + String(random(0xffff), HEX);
-    if (mqtt.connect(cid.c_str())) mqtt.subscribe(MQTT_TOPIC_CMD, 0);
-  }
-  mqtt.loop();
-#endif
+
 
   if (!rfid.PICC_IsNewCardPresent() || !rfid.PICC_ReadCardSerial()) {
     delay(50);
